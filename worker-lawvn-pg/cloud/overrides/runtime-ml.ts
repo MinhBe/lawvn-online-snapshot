@@ -75,17 +75,9 @@ function vectors(d:DatabaseSync,cp:Corpus){
  }
  return v
 }
-// Legal validity on the current date in Viet Nam. Repealed or expired provisions never reach search results or the model.
-export function validity(x:{effectiveStatus:string;chunkMetadata:any},documentStatus:string,today=new Date(Date.now()+7*3600e3).toISOString().slice(0,10)):'expired'|'future'|'usable'{
- const m=x.chunkMetadata||{}
- if(x.effectiveStatus==='superseded'||m.effectiveUntil&&m.effectiveUntil<=today||/^(EXPIRED|REPEALED|REPLACED|HISTORICAL)/.test(documentStatus))return 'expired'
- return m.effectiveFrom&&m.effectiveFrom>today?'future':'usable'
-}
 export async function hybridSearch(c:Ctx,cp:Corpus,q:string,limit:number){
  const d=c.db,a=recheck(c);permitCorpus(a,cp)
- const docStatus=d.prepare('SELECT effective_status AS s FROM public_corpus_documents WHERE id=?')
- const usable=(x:Ranked)=>cp!=='legal'||validity(x,String((docStatus.get(x.id) as Row|undefined)?.s||''))!=='expired'
- const lex=searchPublic(d,a,cp,q,Math.max(limit,40)+(cp==='legal'?80:0));lex.items=lex.items.filter(usable).slice(0,Math.max(limit,40))
+ const lex=searchPublic(d,a,cp,q,Math.max(limit,40))
  const plain=()=>({items:lex.items.slice(0,limit) as Ranked[],matchMode:lex.matchMode,method:'fts5-bm25',embeddingStatus:runtimeConfig?'incomplete-or-unavailable':'disconnected',rerankerStatus:'not-run',reranked:0})
  if(!denseReady(d,cp)||!normalize(q).match(/[\p{L}\p{N}]/u))return plain()
  let vec:Float32Array
@@ -104,7 +96,7 @@ export async function hybridSearch(c:Ctx,cp:Corpus,q:string,limit:number){
   dense.sort((x,y)=>y.score-x.score||x.id.localeCompare(y.id))
  }
  const cand=new Map<string,{item:Ranked;rrf:number}>()
- const get=(id:string,item?:Ranked)=>{let v=cand.get(id);if(!v){const x=item||loadChunk(d,cp,id);if(!x||!usable(x))return null;v={item:x,rrf:0};cand.set(id,v)}return v}
+ const get=(id:string,item?:Ranked)=>{let v=cand.get(id);if(!v){const x=item||loadChunk(d,cp,id);if(!x)return null;v={item:x,rrf:0};cand.set(id,v)}return v}
  lex.items.forEach((x,i)=>{const v=get(x.chunkId,x);if(v)v.rrf+=1/(60+i+1)})
  dense.slice(0,Math.max(limit,40)).forEach((x,i)=>{const v=get(x.id);if(v){v.rrf+=1/(60+i+1);v.item.denseScore=x.score}})
  const items=[...cand.values()].sort((x,y)=>y.rrf-x.rrf||x.item.chunkId.localeCompare(y.item.chunkId)).map(x=>({...x.item,rrfScore:x.rrf,rankMethod:'rrf'})) as Ranked[]

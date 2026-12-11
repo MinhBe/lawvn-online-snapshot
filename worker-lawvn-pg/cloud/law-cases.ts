@@ -31,12 +31,10 @@ export function openCase(c: Ctx, d: LawCaseDeps, question: string): Fields {
 }
 const requests = (c: Ctx, d: LawCaseDeps): Fields[] => run(c, d, 'GET', '/api/v2/cases').items.filter((r: Fields) => r.recipientRole === 'lawyer' && r.originalSenderId === null && r.parentId === null)
 
-// The command works at any position in the message: "/luatsu ...", "... /luatsu".
-const COMMAND = /(?<!\S)\/luatsu(?![^\s.,;:!?])/gi
-export const isLuatsu = (message: string) => message.search(COMMAND) >= 0
+export const isLuatsu = (message: string) => /^\/luatsu(?:\s|$)/i.test(message.trim())
 export function luatsu(c: Ctx, d: LawCaseDeps, message: string, thread: string): string {
  if (c.actor?.role !== 'customer') return 'Lệnh /luatsu dành cho khách. Quản lý và luật sư mở mục "Yêu cầu luật sư" ở thanh bên.'
- let text = message.replace(COMMAND, ' ').replace(/^[\s.,;:!?]+|\s+$/g, '').replace(/[ 	]{2,}/g, ' ')
+ let text = message.trim().slice('/luatsu'.length).trim()
  if (/^[0-9a-f]{8}$/i.test(text)) {
   const found = run(c, d, 'GET', '/api/v2/cases').items.filter((r: Fields) => r.id.startsWith(text.toLowerCase()))
   if (found.length !== 1) return `Không tìm thấy hồ sơ ${text}.`

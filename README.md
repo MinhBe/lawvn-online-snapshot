@@ -10,7 +10,7 @@ Trình duyệt → Vercel "lawvn-app" (chỉ rewrite) → Cloudflare Worker "law
 
 | Thư mục | Nguồn | Commit |
 |---|---|---|
-| `worker-lawvn-pg/` | Backend TypeScript Phase 2.5: Durable Object SQLite + Neon PostgreSQL/pgvector qua Hyperdrive, Workers AI (gemma-4-26b-a4b-it, bge-m3); UI nhân viên `ui18801/` (fork từ Vigil SOC console); onboarding; luồng `/luatsu` | nhánh `pg` @ `e6c1ce7` (WIP). Bản đang chạy live là `520b40d`; xem `worker-lawvn-pg/CHECKPOINT.md` |
+| `worker-lawvn-pg/` | Backend TypeScript Phase 2.5: Durable Object SQLite + Neon PostgreSQL/pgvector qua Hyperdrive, Workers AI (gemma-4-26b-a4b-it, bge-m3); UI nhân viên `ui18801/` (fork từ Vigil SOC console); onboarding; luồng `/luatsu` | nhánh `pg` @ `520b40d` — **đúng bản đang chạy live** (Cloudflare Worker lawvn-pg version e8cf2791). Phần WIP sau đó (`e6c1ce7`: /luatsu ở mọi vị trí, lọc hiệu lực, DAHL polish) không có trong repo này |
 | `worker-lawvn-18801/` | Worker + Container cho bản 18801: `worker.js`, `wrangler.jsonc`, `Dockerfile`, mã Go `src/`, cổng `proxy/`, UI build sẵn `app/`, cấu hình proxy Vercel `vercel-proxy/` | `main` @ `09cf624` |
 
 ## Những gì đã bị loại khỏi bản chụp

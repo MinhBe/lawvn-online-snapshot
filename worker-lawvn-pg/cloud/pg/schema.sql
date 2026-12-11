@@ -1,0 +1,402 @@
+BEGIN;
+CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;
+CREATE SCHEMA IF NOT EXISTS lawvn_phase25;
+SET LOCAL search_path TO lawvn_phase25, pg_temp;
+
+CREATE TABLE IF NOT EXISTS store_meta (
+ singleton INTEGER PRIMARY KEY CHECK (singleton=1), owner_id TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tenants (
+ id TEXT COLLATE "C" PRIMARY KEY, name TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS users (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ username TEXT COLLATE "C" NOT NULL, display_name TEXT COLLATE "C" NOT NULL,
+ department TEXT COLLATE "C" NOT NULL, specializations TEXT COLLATE "C" NOT NULL,
+ disabled BIGINT NOT NULL DEFAULT 0 CHECK(disabled IN(0,1)), password_hash TEXT COLLATE "C" NOT NULL,
+ created_at TEXT COLLATE "C" NOT NULL, last_login TEXT COLLATE "C", login_count BIGINT NOT NULL DEFAULT 0,
+ UNIQUE(tenant_id,username) DEFERRABLE INITIALLY DEFERRED
+);
+CREATE UNIQUE INDEX IF NOT EXISTS parity_user_tenant_id ON users(tenant_id,id);
+CREATE TABLE IF NOT EXISTS user_roles (
+ user_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED,
+ role TEXT COLLATE "C" NOT NULL CHECK(role IN('customer','lawyer','admin','soc','audit','dev')),
+ PRIMARY KEY(user_id,role)
+);
+CREATE TABLE IF NOT EXISTS sessions (
+ token_hash TEXT COLLATE "C" PRIMARY KEY,
+ user_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED,
+ active_role TEXT COLLATE "C" NOT NULL, expires_at BIGINT NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS login_attempts (
+ key_hash TEXT COLLATE "C" PRIMARY KEY, failures BIGINT NOT NULL, window_start BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS auth_audit (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL, actor_id TEXT COLLATE "C",
+ object_id TEXT COLLATE "C", event TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS conversations (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ owner_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ title TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS messages (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL,
+ conversation_id TEXT COLLATE "C" NOT NULL REFERENCES conversations(id) DEFERRABLE INITIALLY DEFERRED,
+ author_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ content TEXT COLLATE "C" NOT NULL, source_type TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS cases (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ week TEXT COLLATE "C" NOT NULL, display_no BIGINT NOT NULL, department TEXT COLLATE "C" NOT NULL,
+ recipient_role TEXT COLLATE "C" NOT NULL, specialization TEXT COLLATE "C" NOT NULL,
+ title TEXT COLLATE "C" NOT NULL, content TEXT COLLATE "C" NOT NULL, priority TEXT COLLATE "C" NOT NULL,
+ status TEXT COLLATE "C" NOT NULL,
+ original_sender_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ customer_id TEXT COLLATE "C" REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ conversation_id TEXT COLLATE "C" REFERENCES conversations(id) DEFERRABLE INITIALLY DEFERRED,
+ handler_id TEXT COLLATE "C" REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ parent_id TEXT COLLATE "C" REFERENCES cases(id) DEFERRABLE INITIALLY DEFERRED,
+ restricted_source BIGINT NOT NULL DEFAULT 0, source_type TEXT COLLATE "C" NOT NULL,
+ created_at TEXT COLLATE "C" NOT NULL, updated_at TEXT COLLATE "C" NOT NULL,
+ UNIQUE(tenant_id,week,display_no) DEFERRABLE INITIALLY DEFERRED
+);
+CREATE UNIQUE INDEX IF NOT EXISTS parity_case_tenant_id ON cases(tenant_id,id);
+CREATE TABLE IF NOT EXISTS case_sequences (
+ tenant_id TEXT COLLATE "C" NOT NULL, week TEXT COLLATE "C" NOT NULL, seq BIGINT NOT NULL,
+ PRIMARY KEY(tenant_id,week)
+);
+CREATE TABLE IF NOT EXISTS tasks (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ original_sender_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ recipient_role TEXT COLLATE "C" NOT NULL,
+ recipient_id TEXT COLLATE "C" REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ title TEXT COLLATE "C" NOT NULL, content TEXT COLLATE "C" NOT NULL,
+ source_case_id TEXT COLLATE "C" REFERENCES cases(id) DEFERRABLE INITIALLY DEFERRED,
+ restricted_source BIGINT NOT NULL DEFAULT 0, status TEXT COLLATE "C" NOT NULL,
+ created_case_id TEXT COLLATE "C" REFERENCES cases(id) DEFERRABLE INITIALLY DEFERRED,
+ decided_by TEXT COLLATE "C" REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ source_type TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL, updated_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS private_attachments (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ owner_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ name TEXT COLLATE "C" NOT NULL, mime TEXT COLLATE "C" NOT NULL,
+ size_bytes BIGINT NOT NULL CHECK(size_bytes>0 AND size_bytes<=524288), sha256 TEXT COLLATE "C" NOT NULL,
+ data BYTEA NOT NULL, source_type TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS case_attachment_grants (
+ case_id TEXT COLLATE "C" NOT NULL REFERENCES cases(id) DEFERRABLE INITIALLY DEFERRED,
+ attachment_id TEXT COLLATE "C" NOT NULL REFERENCES private_attachments(id) DEFERRABLE INITIALLY DEFERRED,
+ granted_by TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ granted_at TEXT COLLATE "C" NOT NULL, PRIMARY KEY(case_id,attachment_id)
+);
+CREATE TABLE IF NOT EXISTS case_context_messages (
+ case_id TEXT COLLATE "C" NOT NULL REFERENCES cases(id) DEFERRABLE INITIALLY DEFERRED,
+ message_id TEXT COLLATE "C" NOT NULL REFERENCES messages(id) DEFERRABLE INITIALLY DEFERRED,
+ PRIMARY KEY(case_id,message_id)
+);
+CREATE TABLE IF NOT EXISTS case_context_scope (
+ case_id TEXT COLLATE "C" PRIMARY KEY REFERENCES cases(id) DEFERRABLE INITIALLY DEFERRED,
+ captured_at TEXT COLLATE "C" NOT NULL, message_count BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS case_evidence (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL,
+ case_id TEXT COLLATE "C" NOT NULL REFERENCES cases(id) DEFERRABLE INITIALLY DEFERRED,
+ author_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ title TEXT COLLATE "C" NOT NULL, content TEXT COLLATE "C" NOT NULL, source_url TEXT COLLATE "C" NOT NULL,
+ source_type TEXT COLLATE "C" NOT NULL, verification_status TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS guest_messages (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL,
+ case_id TEXT COLLATE "C" NOT NULL REFERENCES cases(id) DEFERRABLE INITIALLY DEFERRED,
+ author_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ content TEXT COLLATE "C" NOT NULL, status TEXT COLLATE "C" NOT NULL,
+ approved_by TEXT COLLATE "C" REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED, approved_at TEXT COLLATE "C",
+ delivered_message_id TEXT COLLATE "C" REFERENCES messages(id) DEFERRABLE INITIALLY DEFERRED,
+ created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS notifications (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ recipient_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ required_role TEXT COLLATE "C" NOT NULL, event_type TEXT COLLATE "C" NOT NULL, object_type TEXT COLLATE "C" NOT NULL,
+ object_id TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL, read_at TEXT COLLATE "C"
+);
+CREATE TABLE IF NOT EXISTS business_events (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL, actor_id TEXT COLLATE "C" NOT NULL,
+ object_id TEXT COLLATE "C" NOT NULL, event_type TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS outbox (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL, event_type TEXT COLLATE "C" NOT NULL,
+ object_id TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL, delivery_status TEXT COLLATE "C" NOT NULL DEFAULT 'pending'
+);
+CREATE TABLE IF NOT EXISTS automation_receipts (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ event_id TEXT COLLATE "C" NOT NULL REFERENCES outbox(id) DEFERRABLE INITIALLY DEFERRED,
+ execution_id TEXT COLLATE "C" NOT NULL, status TEXT COLLATE "C" NOT NULL, finished_at TEXT COLLATE "C" NOT NULL,
+ UNIQUE(event_id,execution_id) DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE IF NOT EXISTS assessments (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL, owner_id TEXT COLLATE "C" NOT NULL,
+ case_id TEXT COLLATE "C" REFERENCES cases(id) DEFERRABLE INITIALLY DEFERRED,
+ title TEXT COLLATE "C" NOT NULL, scope TEXT COLLATE "C" NOT NULL, "authorization" TEXT COLLATE "C" NOT NULL,
+ evidence TEXT COLLATE "C" NOT NULL, report TEXT COLLATE "C" NOT NULL, status TEXT COLLATE "C" NOT NULL,
+ version BIGINT NOT NULL, source_type TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL, updated_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS investigations (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ owner_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ case_id TEXT COLLATE "C" REFERENCES cases(id) DEFERRABLE INITIALLY DEFERRED,
+ title TEXT COLLATE "C" NOT NULL, scope TEXT COLLATE "C" NOT NULL, hypothesis TEXT COLLATE "C" NOT NULL,
+ evidence TEXT COLLATE "C" NOT NULL, verdict TEXT COLLATE "C" NOT NULL, version BIGINT NOT NULL,
+ source_type TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL, updated_at TEXT COLLATE "C" NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS p25_investigation_scope ON investigations(tenant_id,owner_id,id);
+CREATE TABLE IF NOT EXISTS cloud_cti_investigation_links (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL, owner_id TEXT COLLATE "C" NOT NULL,
+ investigation_id TEXT COLLATE "C" NOT NULL, provider TEXT COLLATE "C" NOT NULL CHECK(provider IN('cisa-kev','nvd','msrc')),
+ source_id TEXT COLLATE "C" NOT NULL, source_hash TEXT COLLATE "C" NOT NULL, snapshot_hash TEXT COLLATE "C" NOT NULL,
+ observed_at TEXT COLLATE "C" NOT NULL, metadata_json TEXT COLLATE "C" NOT NULL,
+ correlation_id TEXT COLLATE "C" NOT NULL, linked_at TEXT COLLATE "C" NOT NULL,
+ UNIQUE(tenant_id,investigation_id,provider,source_id,source_hash) DEFERRABLE INITIALLY DEFERRED,
+ FOREIGN KEY(tenant_id,owner_id,investigation_id) REFERENCES investigations(tenant_id,owner_id,id) DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE IF NOT EXISTS local_audit_receipts (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ actor_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ assessment_id TEXT COLLATE "C" NOT NULL REFERENCES assessments(id) DEFERRABLE INITIALLY DEFERRED,
+ status TEXT COLLATE "C" NOT NULL, evidence_json TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS agent_allocations (
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ user_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ worker_limit BIGINT NOT NULL, budget_minor BIGINT NOT NULL, currency TEXT COLLATE "C" NOT NULL,
+ model_allowlist_json TEXT COLLATE "C" NOT NULL, tool_allowlist_json TEXT COLLATE "C" NOT NULL,
+ version BIGINT NOT NULL, updated_by TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ updated_at TEXT COLLATE "C" NOT NULL, PRIMARY KEY(tenant_id,user_id)
+);
+CREATE TABLE IF NOT EXISTS agent_profiles (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL, owner_id TEXT COLLATE "C" NOT NULL,
+ name TEXT COLLATE "C" NOT NULL, agent_type TEXT COLLATE "C" NOT NULL CHECK(agent_type IN('personal_orchestrator','stateless_worker')),
+ instructions TEXT COLLATE "C" NOT NULL, version BIGINT NOT NULL, created_at TEXT COLLATE "C" NOT NULL, updated_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS resources (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ owner_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ kind TEXT COLLATE "C" NOT NULL, scope TEXT COLLATE "C" NOT NULL CHECK(scope IN('library','custom')),
+ name TEXT COLLATE "C" NOT NULL, description TEXT COLLATE "C" NOT NULL, version BIGINT NOT NULL,
+ source_type TEXT COLLATE "C" NOT NULL, approval_status TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL, updated_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS resource_versions (
+ resource_id TEXT COLLATE "C" NOT NULL REFERENCES resources(id) DEFERRABLE INITIALLY DEFERRED,
+ version BIGINT NOT NULL, content TEXT COLLATE "C" NOT NULL, name TEXT COLLATE "C" NOT NULL,
+ description TEXT COLLATE "C" NOT NULL, author_id TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL,
+ PRIMARY KEY(resource_id,version)
+);
+CREATE TABLE IF NOT EXISTS agent_profile_bindings (
+ profile_id TEXT COLLATE "C" NOT NULL REFERENCES agent_profiles(id) DEFERRABLE INITIALLY DEFERRED,
+ resource_id TEXT COLLATE "C" NOT NULL, resource_version BIGINT NOT NULL, PRIMARY KEY(profile_id,resource_id),
+ FOREIGN KEY(resource_id,resource_version) REFERENCES resource_versions(resource_id,version) DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE IF NOT EXISTS reference_library (
+ id TEXT COLLATE "C" PRIMARY KEY, external_id TEXT COLLATE "C" NOT NULL, kind TEXT COLLATE "C" NOT NULL,
+ domain TEXT COLLATE "C" NOT NULL CHECK(domain IN('general','security')), name TEXT COLLATE "C" NOT NULL,
+ description TEXT COLLATE "C" NOT NULL, version BIGINT NOT NULL CHECK(version>0), source_sha256 TEXT COLLATE "C" NOT NULL,
+ provenance_json TEXT COLLATE "C" NOT NULL, imported_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS reference_library_versions (
+ resource_id TEXT COLLATE "C" NOT NULL REFERENCES reference_library(id) DEFERRABLE INITIALLY DEFERRED,
+ version BIGINT NOT NULL, content TEXT COLLATE "C" NOT NULL, content_sha256 TEXT COLLATE "C" NOT NULL,
+ name TEXT COLLATE "C" NOT NULL, description TEXT COLLATE "C" NOT NULL, PRIMARY KEY(resource_id,version)
+);
+CREATE TABLE IF NOT EXISTS resource_lineage (
+ resource_id TEXT COLLATE "C" PRIMARY KEY REFERENCES resources(id) DEFERRABLE INITIALLY DEFERRED,
+ reference_id TEXT COLLATE "C" NOT NULL, reference_version BIGINT NOT NULL, reference_content_sha256 TEXT COLLATE "C" NOT NULL,
+ provenance_json TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL,
+ FOREIGN KEY(reference_id,reference_version) REFERENCES reference_library_versions(resource_id,version) DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE IF NOT EXISTS generated_forms (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ owner_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ role TEXT COLLATE "C" NOT NULL, template_id TEXT COLLATE "C" NOT NULL, template_version BIGINT NOT NULL,
+ title TEXT COLLATE "C" NOT NULL, content TEXT COLLATE "C" NOT NULL, content_sha256 TEXT COLLATE "C" NOT NULL,
+ created_at TEXT COLLATE "C" NOT NULL,
+ FOREIGN KEY(template_id,template_version) REFERENCES resource_versions(resource_id,version) DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE IF NOT EXISTS personal_memory (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ owner_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ title TEXT COLLATE "C" NOT NULL, content TEXT COLLATE "C" NOT NULL, version BIGINT NOT NULL,
+ source_type TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL, updated_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS governance_audit (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL, actor_id TEXT COLLATE "C" NOT NULL,
+ object_id TEXT COLLATE "C" NOT NULL, event_type TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS data_audit (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL, actor_id TEXT COLLATE "C" NOT NULL,
+ object_id TEXT COLLATE "C" NOT NULL, event_type TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS documents (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ owner_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ corpus TEXT COLLATE "C" NOT NULL CHECK(corpus IN('legal','security')), title TEXT COLLATE "C" NOT NULL,
+ source_url TEXT COLLATE "C" NOT NULL, content TEXT COLLATE "C" NOT NULL, classification TEXT COLLATE "C" NOT NULL,
+ verification_status TEXT COLLATE "C" NOT NULL, effective_status TEXT COLLATE "C" NOT NULL,
+ content_sha256 TEXT COLLATE "C" NOT NULL, metadata_json TEXT COLLATE "C" NOT NULL, source_type TEXT COLLATE "C" NOT NULL,
+ created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS model_attempts (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL, actor_id TEXT COLLATE "C" NOT NULL,
+ request_id TEXT COLLATE "C" NOT NULL, provider TEXT COLLATE "C" NOT NULL, requested_model TEXT COLLATE "C" NOT NULL,
+ reported_model TEXT COLLATE "C", input_tokens BIGINT, output_tokens BIGINT, cache_tokens BIGINT,
+ latency_ms DOUBLE PRECISION NOT NULL, cost_amount DOUBLE PRECISION, currency TEXT COLLATE "C",
+ price_source TEXT COLLATE "C", provider_receipt_id TEXT COLLATE "C", status TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS grounded_answers (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ actor_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ role TEXT COLLATE "C" NOT NULL, corpus TEXT COLLATE "C" NOT NULL CHECK(corpus IN('legal','security')),
+ request_id TEXT COLLATE "C" NOT NULL, attempt_id TEXT COLLATE "C" NOT NULL REFERENCES model_attempts(id) DEFERRABLE INITIALLY DEFERRED,
+ question_sha256 TEXT COLLATE "C" NOT NULL, answer TEXT COLLATE "C" NOT NULL, citations_json TEXT COLLATE "C" NOT NULL,
+ insufficient BIGINT NOT NULL,
+ conversation_id TEXT COLLATE "C" REFERENCES conversations(id) ON DELETE SET NULL DEFERRABLE INITIALLY DEFERRED,
+ message_id TEXT COLLATE "C" REFERENCES messages(id) ON DELETE SET NULL DEFERRABLE INITIALLY DEFERRED, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS contract_reviews (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ owner_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ role TEXT COLLATE "C" NOT NULL, title TEXT COLLATE "C" NOT NULL, clause TEXT COLLATE "C" NOT NULL,
+ question TEXT COLLATE "C" NOT NULL, status TEXT COLLATE "C" NOT NULL,
+ answer_id TEXT COLLATE "C" REFERENCES grounded_answers(id) DEFERRABLE INITIALLY DEFERRED,
+ created_at TEXT COLLATE "C" NOT NULL, finished_at TEXT COLLATE "C"
+);
+CREATE TABLE IF NOT EXISTS local_runtime_runs (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ owner_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ role TEXT COLLATE "C" NOT NULL, profile_id TEXT COLLATE "C" NOT NULL REFERENCES agent_profiles(id) DEFERRABLE INITIALLY DEFERRED,
+ profile_version BIGINT NOT NULL, corpus TEXT COLLATE "C" NOT NULL, question_sha256 TEXT COLLATE "C" NOT NULL,
+ bindings_json TEXT COLLATE "C" NOT NULL, status TEXT COLLATE "C" NOT NULL,
+ answer_id TEXT COLLATE "C" REFERENCES grounded_answers(id) DEFERRABLE INITIALLY DEFERRED,
+ started_at TEXT COLLATE "C" NOT NULL, finished_at TEXT COLLATE "C", error_code TEXT COLLATE "C"
+);
+CREATE UNIQUE INDEX IF NOT EXISTS parity_run_tenant_id ON local_runtime_runs(tenant_id,id);
+CREATE TABLE IF NOT EXISTS local_runtime_events (
+ id TEXT COLLATE "C" PRIMARY KEY, run_id TEXT COLLATE "C" NOT NULL REFERENCES local_runtime_runs(id) DEFERRABLE INITIALLY DEFERRED,
+ stage TEXT COLLATE "C" NOT NULL, status TEXT COLLATE "C" NOT NULL, detail_json TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS case_run_links (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL, case_id TEXT COLLATE "C" NOT NULL,
+ run_id TEXT COLLATE "C" NOT NULL, linked_by TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL,
+ UNIQUE(tenant_id,case_id,run_id) DEFERRABLE INITIALLY DEFERRED,
+ FOREIGN KEY(tenant_id,case_id) REFERENCES cases(tenant_id,id) DEFERRABLE INITIALLY DEFERRED,
+ FOREIGN KEY(tenant_id,run_id) REFERENCES local_runtime_runs(tenant_id,id) DEFERRABLE INITIALLY DEFERRED,
+ FOREIGN KEY(tenant_id,linked_by) REFERENCES users(tenant_id,id) DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE IF NOT EXISTS retrieval_traces (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL, actor_id TEXT COLLATE "C" NOT NULL,
+ corpus TEXT COLLATE "C" NOT NULL, query TEXT COLLATE "C" NOT NULL, method TEXT COLLATE "C" NOT NULL,
+ document_ids TEXT COLLATE "C" NOT NULL, result_count BIGINT NOT NULL, latency_ms DOUBLE PRECISION NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS public_corpus_imports (
+ id TEXT COLLATE "C" PRIMARY KEY, corpus TEXT COLLATE "C" NOT NULL CHECK(corpus IN('legal','security')),
+ source_name TEXT COLLATE "C" NOT NULL, source_sha256 TEXT COLLATE "C" NOT NULL, chunk_source_sha256 TEXT COLLATE "C" NOT NULL,
+ imported_at TEXT COLLATE "C" NOT NULL, document_count BIGINT NOT NULL, chunk_count BIGINT NOT NULL,
+ UNIQUE(corpus,source_sha256,chunk_source_sha256) DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE IF NOT EXISTS public_corpus_documents (
+ id TEXT COLLATE "C" PRIMARY KEY, corpus TEXT COLLATE "C" NOT NULL CHECK(corpus IN('legal','security')),
+ external_id TEXT COLLATE "C" NOT NULL, title TEXT COLLATE "C" NOT NULL, source_url TEXT COLLATE "C" NOT NULL,
+ metadata_json TEXT COLLATE "C" NOT NULL, quality_status TEXT COLLATE "C" NOT NULL, effective_status TEXT COLLATE "C" NOT NULL,
+ source_record_sha256 TEXT COLLATE "C" NOT NULL, import_id TEXT COLLATE "C" NOT NULL REFERENCES public_corpus_imports(id) DEFERRABLE INITIALLY DEFERRED,
+ UNIQUE(corpus,external_id) DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE IF NOT EXISTS public_corpus_chunks (
+ id TEXT COLLATE "C" PRIMARY KEY, document_id TEXT COLLATE "C" NOT NULL REFERENCES public_corpus_documents(id) DEFERRABLE INITIALLY DEFERRED,
+ external_id TEXT COLLATE "C" NOT NULL, ordinal BIGINT NOT NULL, provision_ref TEXT COLLATE "C" NOT NULL,
+ content TEXT COLLATE "C" NOT NULL, content_sha256 TEXT COLLATE "C" NOT NULL, metadata_json TEXT COLLATE "C" NOT NULL,
+ effective_status TEXT COLLATE "C" NOT NULL, quality_status TEXT COLLATE "C" NOT NULL,
+ UNIQUE(document_id,external_id) DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE IF NOT EXISTS public_chunk_embeddings (
+ chunk_id TEXT COLLATE "C" PRIMARY KEY REFERENCES public_corpus_chunks(id) DEFERRABLE INITIALLY DEFERRED,
+ model_version TEXT COLLATE "C" NOT NULL, content_sha256 TEXT COLLATE "C" NOT NULL, dim BIGINT NOT NULL CHECK(dim=1024),
+ vector public.vector(1024) NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS legal_watches (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ owner_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ role TEXT COLLATE "C" NOT NULL, document_id TEXT COLLATE "C" NOT NULL REFERENCES public_corpus_documents(id) DEFERRABLE INITIALLY DEFERRED,
+ initial_sha256 TEXT COLLATE "C" NOT NULL, created_at TEXT COLLATE "C" NOT NULL,
+ UNIQUE(tenant_id,owner_id,role,document_id) DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE IF NOT EXISTS legal_watch_checks (
+ id TEXT COLLATE "C" PRIMARY KEY, watch_id TEXT COLLATE "C" NOT NULL REFERENCES legal_watches(id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED,
+ content_sha256 TEXT COLLATE "C" NOT NULL, status TEXT COLLATE "C" NOT NULL, checked_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS intelligence_channels (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL, owner_id TEXT COLLATE "C" NOT NULL,
+ name TEXT COLLATE "C" NOT NULL, topic TEXT COLLATE "C" NOT NULL, keywords TEXT COLLATE "C" NOT NULL, url TEXT COLLATE "C" NOT NULL,
+ interval_minutes BIGINT NOT NULL, alert_condition TEXT COLLATE "C" NOT NULL, enabled BIGINT NOT NULL, version BIGINT NOT NULL,
+ created_at TEXT COLLATE "C" NOT NULL, updated_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS collector_receipts (
+ id TEXT COLLATE "C" PRIMARY KEY,
+ tenant_id TEXT COLLATE "C" NOT NULL REFERENCES tenants(id) DEFERRABLE INITIALLY DEFERRED,
+ actor_id TEXT COLLATE "C" NOT NULL REFERENCES users(id) DEFERRABLE INITIALLY DEFERRED,
+ channel_id TEXT COLLATE "C" NOT NULL REFERENCES intelligence_channels(id) DEFERRABLE INITIALLY DEFERRED,
+ url TEXT COLLATE "C" NOT NULL, source_sha256 TEXT COLLATE "C" NOT NULL, catalog_version TEXT COLLATE "C" NOT NULL,
+ record_count BIGINT NOT NULL, created_at TEXT COLLATE "C" NOT NULL
+);
+CREATE TABLE IF NOT EXISTS soc_alerts (
+ id TEXT COLLATE "C" PRIMARY KEY, tenant_id TEXT COLLATE "C" NOT NULL, source TEXT COLLATE "C" NOT NULL,
+ external_id TEXT COLLATE "C" NOT NULL, correlation_id TEXT COLLATE "C" NOT NULL, observed_at TEXT COLLATE "C" NOT NULL,
+ received_at TEXT COLLATE "C" NOT NULL, evidence_ref TEXT COLLATE "C", UNIQUE(tenant_id,source,external_id) DEFERRABLE INITIALLY DEFERRED
+);
+
+CREATE INDEX IF NOT EXISTS case_run_scope ON case_run_links(tenant_id,case_id,run_id);
+CREATE INDEX IF NOT EXISTS cases_scope ON cases(tenant_id,week,status,handler_id);
+CREATE INDEX IF NOT EXISTS contract_review_scope ON contract_reviews(tenant_id,owner_id,role,created_at);
+CREATE INDEX IF NOT EXISTS documents_scope ON documents(tenant_id,corpus,classification);
+CREATE INDEX IF NOT EXISTS generated_forms_scope ON generated_forms(tenant_id,owner_id,role,created_at);
+CREATE INDEX IF NOT EXISTS grounded_answer_scope ON grounded_answers(tenant_id,actor_id,role,created_at);
+CREATE INDEX IF NOT EXISTS messages_conversation ON messages(conversation_id,created_at);
+CREATE INDEX IF NOT EXISTS notification_scope ON notifications(tenant_id,recipient_id,required_role,read_at,created_at);
+CREATE INDEX IF NOT EXISTS private_attachment_owner ON private_attachments(tenant_id,owner_id,created_at);
+CREATE INDEX IF NOT EXISTS public_chunk_doc ON public_corpus_chunks(document_id,ordinal);
+CREATE INDEX IF NOT EXISTS public_doc_scope ON public_corpus_documents(corpus,id);
+CREATE INDEX IF NOT EXISTS public_embedding_version ON public_chunk_embeddings(model_version,chunk_id);
+CREATE INDEX IF NOT EXISTS public_embedding_cosine ON public_chunk_embeddings USING hnsw (vector public.vector_cosine_ops);
+CREATE INDEX IF NOT EXISTS p25_cti_investigation_links_scope ON cloud_cti_investigation_links(tenant_id,owner_id,investigation_id,linked_at);
+CREATE INDEX IF NOT EXISTS reference_library_kind ON reference_library(kind,domain,name);
+CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS task_scope ON tasks(tenant_id,status,recipient_role,recipient_id);
+CREATE INDEX IF NOT EXISTS watch_check_scope ON legal_watch_checks(watch_id,checked_at);
+
+REVOKE ALL ON SCHEMA lawvn_phase25 FROM PUBLIC;
+REVOKE ALL ON ALL TABLES IN SCHEMA lawvn_phase25 FROM PUBLIC;
+DO $deny$
+DECLARE target text;
+BEGIN
+ FOR target IN SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname='lawvn_phase25' LOOP
+  EXECUTE format('ALTER TABLE lawvn_phase25.%I ENABLE ROW LEVEL SECURITY', target);
+ END LOOP;
+END;
+$deny$;
+COMMIT;

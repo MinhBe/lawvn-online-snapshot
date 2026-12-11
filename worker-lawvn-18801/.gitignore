@@ -1,0 +1,5 @@
+node_modules
+.wrangler
+local.exe
+gitleaks.json
+vercel-proxy/.vercel

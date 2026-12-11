@@ -1,0 +1,100 @@
+/* Customer V5.5 sidebar geometry; native tree remains the navigation authority. */
+.soc-console.lawvn-v55 .vg-nav.vertical.law-tree-sidebar {
+  display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start;
+  gap:0; min-width:0; min-height:0; padding:0; border-right:1px solid var(--lv-line);
+  border-bottom:0; background:var(--lv-panel); overflow:visible;
+}
+.soc-console.lawvn-v55 .law-sidebar-head {
+  flex:0 0 auto; display:flex; align-items:center; gap:12px;
+  min-height:76px; padding:17px 17px 20px; box-sizing:border-box;
+}
+.law-sidebar-brand {display:flex;align-items:center;gap:11px;min-width:0;flex:1;color:var(--lv-text);font:650 17px/1.35 var(--lv-font);letter-spacing:-.03em;white-space:nowrap}
+.law-sidebar-brand svg {width:29px;height:29px;flex:none}
+.law-sidebar-brand span {min-width:0;overflow:hidden;text-overflow:ellipsis}
+.law-sidebar-toggle {display:grid;place-items:center;width:39px;height:39px;flex:none;border:0;border-radius:12px;background:transparent;color:var(--lv-text);cursor:pointer}
+.law-sidebar-toggle:hover {background:var(--lv-soft2)}
+.soc-console.lawvn-v55 .law-tree-sidebar>.vg-nav-list {
+  flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px;
+  overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; padding:4px 14px 10px; width:100%; box-sizing:border-box;
+}
+.soc-console.lawvn-v55 .law-nav-workspace {margin:0 0 3px}
+.soc-console.lawvn-v55 .law-nav-tree .law-nav-root {
+  min-height:46px; padding:0 14px; gap:12px; border:1px solid transparent; border-radius:13px;
+  font-size:14px; font-weight:560; line-height:1.4; color:var(--lv-text);
+}
+.soc-console.lawvn-v55 .law-nav-tree .law-nav-group-button {min-height:38px;padding:7px 8px;gap:9px;font-size:13px;font-weight:500;line-height:1.45}
+.soc-console.lawvn-v55 .law-nav-tree .law-nav-leaf {min-height:36px;padding:7px 8px;gap:8px;font-size:13px;line-height:1.45}
+.soc-console.lawvn-v55 .law-nav-tree .law-nav-label {white-space:normal;overflow-wrap:anywhere}
+.soc-console.lawvn-v55 .law-nav-tree :is(.law-nav-root.contains-active,.law-nav-leaf.active) {background:var(--lv-soft2);border-color:transparent;color:var(--lv-text)}
+.soc-console.lawvn-v55 .law-nav-tree .law-nav-leaf.active {font-weight:600}
+.soc-console.lawvn-v55 .law-nav-tree button:focus-visible {outline-offset:-2px}
+.soc-console.lawvn-v55 .law-tree-sidebar .law-nav-health {margin-top:auto; padding:8px 0 0;display:grid;gap:5px;flex:none}
+.soc-console.lawvn-v55 .law-nav-health .vg-status-chip {width:100%;box-sizing:border-box}
+.soc-console.lawvn-v55 .law-nav-health .vg-setup-chip {width:100%;box-sizing:border-box}
+.soc-console.lawvn-v55 .law-tree-sidebar .lv-role-footer {
+  flex:0 0 auto; margin-top:0; padding:11px 14px max(18px,env(safe-area-inset-bottom));
+  border-top:1px solid var(--lv-line); width:100%; min-width:0; position:relative; box-sizing:border-box;
+}
+.lv-role-trigger {display:flex;align-items:center;gap:13px;width:100%;min-height:48px;padding:10px 11px;border:0;border-radius:12px;background:transparent;color:var(--lv-text);font:400 14px/1.4 var(--lv-font);text-align:left;cursor:pointer}
+.lv-role-trigger:hover,.lv-role-trigger[aria-expanded=true] {background:var(--lv-soft2)}
+.lv-role-trigger svg,.lv-role-choice svg {flex:none}
+.lv-role-name {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-role-popover {
+  position:absolute; bottom:calc(100% + 8px); left:14px; width:min(310px,calc(100vw - 28px));
+  max-height:min(390px,calc(100dvh - 108px)); overflow:auto; overscroll-behavior:contain;
+  padding:8px; border:1px solid var(--lv-line); border-radius:16px; background:var(--lv-bg); color:var(--lv-text);
+  box-shadow:var(--lv-shadow); z-index:1400; box-sizing:border-box;
+}
+.lv-role-title {padding:10px 11px 7px;font:400 13px/1.4 var(--lv-font);color:var(--lv-muted)}
+.lv-role-choice {width:100%;display:flex;align-items:center;gap:12px;min-height:41px;padding:8px 11px;text-align:left;background:transparent;color:var(--lv-text);border:0;border-radius:9px;font:400 14px/1.4 var(--lv-font);cursor:pointer}
+.lv-role-choice span {flex:1;min-width:0;overflow-wrap:anywhere}
+.lv-role-choice:hover,.lv-role-choice[aria-current=true] {background:var(--lv-soft)}
+.lv-role-choice:disabled {opacity:.65;cursor:wait}
+.lv-role-error {display:block;color:var(--lv-danger);font-size:12px;padding:4px 8px;overflow-wrap:anywhere}
+.soc-console.lawvn-v55 .law-tree-sidebar.collapsed .law-sidebar-head {flex-direction:column;padding:17px 10px 13px;gap:9px}
+.soc-console.lawvn-v55 .law-tree-sidebar.collapsed .law-sidebar-brand {flex:none}
+.soc-console.lawvn-v55 .law-tree-sidebar.collapsed .vg-nav-list {padding:4px 8px 10px}
+.soc-console.lawvn-v55 .law-tree-sidebar.collapsed .law-nav-tree .law-nav-root {justify-content:center;padding:8px 3px}
+.soc-console.lawvn-v55 .law-tree-sidebar.collapsed .law-nav-health {justify-items:center}
+.soc-console.lawvn-v55 .law-tree-sidebar.collapsed .law-nav-health .vg-status-chip {width:28px}
+.soc-console.lawvn-v55 .law-tree-sidebar.collapsed .lv-role-footer {padding:10px 8px}
+.soc-console.lawvn-v55 .law-tree-sidebar.collapsed .lv-role-trigger {justify-content:center;padding:8px}
+.soc-console.lawvn-v55 .law-tree-sidebar.collapsed .lv-role-popover {left:calc(100% + 8px);bottom:8px}
+@media(min-width:901px) {
+ .soc-console.lawvn-v55.vg-vertical .vg-shell {grid-template-columns:auto minmax(0,1fr);grid-template-rows:var(--lv-header-h) minmax(0,1fr)}
+ .soc-console.lawvn-v55.vg-vertical .vg-shell>.vg-header {grid-column:2;grid-row:1;grid-template-columns:minmax(0,1fr) auto;gap:16px;z-index:50}
+ .soc-console.lawvn-v55.vg-vertical .vg-header>.vg-brand:empty {display:none}
+ .soc-console.lawvn-v55.vg-vertical .vg-header>.vg-brand:not(:empty) {grid-column:1/-1;position:absolute;top:0;left:0}
+ .soc-console.lawvn-v55.vg-vertical .vg-shell>.vg-nav.vertical.law-tree-sidebar {grid-column:1;grid-row:1/3;align-self:stretch;height:100%;width:302px;z-index:60}
+ .soc-console.lawvn-v55.vg-vertical .vg-shell>.vg-nav.vertical.law-tree-sidebar.collapsed {width:74px}
+ .soc-console.lawvn-v55.vg-vertical .vg-shell>.main {grid-column:2;grid-row:2;min-width:0;min-height:0}
+ .soc-console.lawvn-v55.vg-vertical .vg-header-center {grid-column:1;justify-content:flex-start}
+ .soc-console.lawvn-v55.vg-vertical .vg-header-center .vg-command-holder {justify-content:flex-start}
+ .soc-console.lawvn-v55.vg-vertical .vg-header-end {grid-column:2}
+}
+@media(min-width:901px) and (max-width:1180px) {
+ .soc-console.lawvn-v55.vg-vertical .vg-shell>.vg-nav.vertical.law-tree-sidebar:not(.collapsed) {width:255px}
+ .soc-console.lawvn-v55 .law-sidebar-brand {font-size:16px;gap:7px}
+ .soc-console.lawvn-v55 .law-sidebar-head {padding-inline:12px;gap:7px}
+}
+@media(max-width:900px) {
+ .soc-console.lawvn-v55 .vg-shell>.vg-nav.vertical.law-tree-sidebar {display:none;position:fixed;inset:0 auto 0 0;width:min(302px,calc(100vw - 18px));max-width:calc(100vw - 18px);height:100dvh;z-index:1300;box-shadow:var(--lv-shadow)}
+ .soc-console.lawvn-v55 .vg-shell>.vg-nav.vertical.law-tree-sidebar.mobile-open {display:flex}
+ .soc-console.lawvn-v55 .law-nav-scrim {inset:0;z-index:1299}
+ .soc-console.lawvn-v55 .lv-role-popover {left:14px;right:14px;width:auto;max-height:min(390px,calc(100dvh - 100px))}
+ .soc-console.lawvn-v55 .vg-header .law-brand {display:none}
+ .soc-console.lawvn-v55 .law-sidebar-head {padding-top:max(12px,env(safe-area-inset-top))}
+}
+@media(max-width:350px) {
+ .soc-console.lawvn-v55 {--lv-header-h:104px;--vg-top:104px}
+ .soc-console.lawvn-v55 .vg-header {grid-template-columns:minmax(0,1fr) auto;grid-template-rows:48px 40px}
+ .soc-console.lawvn-v55 .vg-header>.vg-brand {grid-column:1;grid-row:1}
+ .soc-console.lawvn-v55 .vg-header>.vg-header-end {grid-column:2;grid-row:1;justify-content:flex-end}
+ .soc-console.lawvn-v55 .vg-header>.vg-header-center {grid-column:1/-1;grid-row:2}
+}
+@media(max-height:500px) {
+ .soc-console.lawvn-v55 .law-sidebar-head {min-height:56px;padding-block:7px}
+ .soc-console.lawvn-v55 .law-tree-sidebar .lv-role-footer {padding-block:5px max(7px,env(safe-area-inset-bottom))}
+ .soc-console.lawvn-v55 .lv-role-popover {max-height:calc(100dvh - 88px)}
+}
+@media(prefers-reduced-motion:reduce) {.law-sidebar-toggle,.lv-role-trigger,.lv-role-choice {transition:none}}

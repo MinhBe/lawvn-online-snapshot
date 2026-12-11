@@ -1,0 +1,54 @@
+.lawvn-inspector{margin-top:12px;border-top:1px solid var(--line,#aaa5);padding:10px 0;font-size:11px;line-height:1.45;overflow-wrap:anywhere}.lawvn-inspector summary{cursor:pointer;font-weight:700;padding:5px 0}.lawvn-inspector select{display:block;max-width:100%;width:100%;font:inherit;margin:5px 0;padding:6px;color:inherit;background:transparent}.lawvn-inspector strong{display:block;margin:7px 0}.lawvn-inspector p{margin:6px 0}.lawvn-inspector ul{padding-left:18px}.lawvn-inspector .btn-ghost{margin:4px 0;white-space:normal;min-height:32px}.stage-svg .ent[role=button]{cursor:pointer}.stage-svg .ent:focus-visible{outline:2px solid currentColor;outline-offset:5px}.tool#zoom-in,.tool#zoom-out{min-width:28px}.nav__item[data-nav="Luồng thực thi"],.nav__item[data-nav="Đặc tính"]{white-space:nowrap}@media(max-width:840px){.lawvn-inspector select,.lawvn-inspector .btn-ghost{min-height:44px}.tool#zoom-in,.tool#zoom-out{min-width:36px}.nav__item[data-nav="Luồng thực thi"],.nav__item[data-nav="Đặc tính"]{min-height:44px}}
+/* Native tree and camera-first explainer, not course progress. */
+.sidebar .lesson a{color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.sidebar .lesson.is-current>a{background:var(--paper);border:1.5px solid var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.08)}.sidebar .lesson__title{font-size:14px;line-height:1.42}.sidebar .mod__head{min-height:38px}.stage__tools[hidden]{display:none!important}.stage__canvas{inset:12px 8px 12px!important}.lawvn-inspector select,.lawvn-inspector button{min-height:36px}.lawvn-inspector ul{margin:8px 0;padding-left:18px}.lawvn-inspector .member-name{font-weight:700}.lawvn-inspector .inspect-actions{display:flex;gap:8px;flex-wrap:wrap}.stage-svg .ent:focus-visible{outline:2px solid #759666;outline-offset:5px}.rail #guide{flex:1;min-height:0}.lesson-head__row .title{line-height:1.22}.timeline__steps{overflow-x:auto;scrollbar-width:thin}.timeline__steps li{min-width:42px}.timeline__label{white-space:normal!important;overflow-wrap:normal!important;text-overflow:clip!important}@media(max-width:600px){:root[data-layout=stack] .stage{height:clamp(380px,67dvh,560px)}.sidebar .lesson a{min-height:44px}.guide__nav button{min-height:44px}.lawvn-inspector button,.lawvn-inspector select{min-height:44px}.timeline__steps li{min-width:48px}.guide__body{font-size:14px}}
+
+.sidebar .lesson__title{-webkit-line-clamp:unset;display:block;white-space:normal;overflow:visible}.timeline__track{overflow-x:auto;scrollbar-width:thin}.timeline__steps{grid-template-columns:repeat(var(--n),minmax(96px,1fr));overflow:visible;min-width:calc(var(--n) * 96px)}.timeline__rail{min-width:calc((var(--n) - 1) * 96px)}.timeline__label{display:block!important;white-space:normal!important;overflow:visible!important;line-height:1.25!important}.timeline.is-tight .timeline__label{display:block!important;visibility:visible!important}@media(max-width:600px){.timeline__steps{grid-template-columns:repeat(var(--n),minmax(78px,1fr));min-width:calc(var(--n) * 78px)}.timeline__rail{min-width:calc((var(--n) - 1) * 78px)}:root[data-layout=stack] .stage{height:clamp(330px,54dvh,500px)}}
+
+/* Vietnamese copy, mobile-first explainer. */
+.subject-definition{font-size:13.6px;line-height:1.65;margin:0 0 15px;color:var(--ink-2);overflow-wrap:break-word}
+.subject-note-title{font-size:13px;font-weight:800;line-height:1.4;margin:17px 0 7px;color:var(--ink);border-top:1px solid var(--line-strong);padding-top:11px}
+.subject-notes{padding-inline-start:18px;margin:0 0 13px;font-size:12.8px;line-height:1.65;list-style:disc;color:var(--ink-2)}
+.subject-notes li{display:list-item;margin-bottom:7px;padding-inline-start:1px;overflow-wrap:break-word}
+.guide__title{overflow-wrap:anywhere;font-size:20px}
+.lesson-head .subtitle:empty{display:none}
+.lang__fixed{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:default;white-space:nowrap;font-weight:700}
+.flag-vn{display:block;flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+:root:not([data-layout=desktop]) .topbar .lang{display:flex!important}
+:root:not([data-layout=desktop]) .stage__canvas{inset:8px!important}
+:root[data-layout=stack] .stage{height:clamp(340px,68dvh,680px)}
+:root[data-layout=stack] .guide__content{padding-bottom:12px}
+:root[data-layout=stack] .timeline__track{scrollbar-width:thin}
+:root[data-layout=stack] .sheet,:root[data-layout=stack] .rail{min-width:0;max-width:100%}
+@media(max-width:600px){
+ :root[data-layout=stack] .stage{height:clamp(300px,52dvh,480px)}
+ .topbar{gap:6px!important;padding-inline:10px!important}
+ .brand{gap:5px!important;min-width:0!important}.brand__name{font-size:13px!important;white-space:nowrap}
+ .topbar .search{min-width:40px!important;width:40px!important;max-width:40px!important;padding:0!important;justify-content:center}
+ .topbar .search__hint,.topbar .search kbd{display:none!important}
+ .topbar .menu-btn,.topbar .theme-btn{min-width:40px!important;min-height:40px!important}
+ .topbar .lang__fixed{min-height:40px;padding-inline:8px;font-size:12px}
+ .subject-definition,.subject-notes{font-size:14px;line-height:1.6}
+ .subject-note-title{font-size:14px}
+ .guide__nav{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+ .timeline__steps{grid-template-columns:repeat(var(--n),minmax(82px,1fr));min-width:calc(var(--n) * 82px)}
+}
+
+:root:not([data-layout=desktop]) #app,:root:not([data-layout=desktop]) .frame{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+:root:not([data-layout=desktop]) .topbar .lang__btn.lang__fixed{display:inline-flex!important;visibility:visible!important}
+
+/* Subject-aware explanation: definition visible; expand only the details needed. */
+.subject-card{min-width:0;margin:0 0 14px}
+.subject-card+.subject-card{border-top:1px solid var(--line-strong,#c5b9a8);padding-top:14px}
+.subject-subtitle{font-size:15px;line-height:1.45;margin:0 0 8px;font-weight:700}
+.subject-definition{margin:0 0 13px;line-height:1.65}
+.subject-section{border:1px solid var(--line-strong,#c9bead);border-radius:9px;margin:7px 0;overflow:hidden;background:transparent}
+.subject-section-title{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:39px;padding:8px 11px;cursor:pointer;font-size:13px;line-height:1.4;font-weight:650;list-style:none;user-select:none}
+.subject-section-title::-webkit-details-marker{display:none}
+.subject-section-title::after{content:"";flex:0 0 7px;width:7px;height:7px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);margin-right:2px;margin-top:-4px;transition:transform .14s ease}
+.subject-section[open]>.subject-section-title::after{transform:rotate(225deg);margin-top:3px}
+.subject-section[open]>.subject-section-title{border-bottom:1px solid var(--line,#c9bead)}
+.subject-section-title:focus-visible{outline:2px solid currentColor;outline-offset:-3px;border-radius:7px}
+.subject-section>.subject-notes{padding:9px 13px 8px 27px;margin:0;line-height:1.6}
+.subject-section>.subject-notes li{margin:3px 0 7px}
+@media(max-width:600px){.subject-section-title{min-height:44px;font-size:14px}.subject-section>.subject-notes{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.subject-section-title::after{transition:none}}

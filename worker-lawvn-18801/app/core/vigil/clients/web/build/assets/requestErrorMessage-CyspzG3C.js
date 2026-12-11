@@ -1,0 +1,1 @@
+function e(e,t){let n=e?.response?.status,r=e?.response?.data?.detail,i=Array.isArray(r)?r.map(e=>e?.msg).filter(Boolean).join(`; `):r,a=typeof i==`string`&&i.length>0;return!e?.response||n>=500&&!a?`Can't reach the Vigil API. Is the backend running?`:n===429?`Too many attempts. Wait a while and try again.`:a?i:t}export{e as t};

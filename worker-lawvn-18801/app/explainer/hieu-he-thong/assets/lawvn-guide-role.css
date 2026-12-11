@@ -1,0 +1,18 @@
+/* Sidebar role footer: same compact account affordance as LAWVN product. */
+.guide-role-footer{position:relative;flex:none;min-width:0;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.guide-role-trigger,.guide-role-option{box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:10px 12px;border:1px solid transparent;border-radius:12px;color:var(--ink);background:transparent;text-align:left;font:500 14px/1.4 system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.guide-role-trigger{background:color-mix(in srgb,var(--ink) 7%,var(--paper));min-height:49px}
+.guide-role-trigger:hover,.guide-role-option:hover,.guide-role-option[aria-current=true]{background:color-mix(in srgb,var(--ink) 8%,var(--paper))}
+.guide-role-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guide-role-trigger svg,.guide-role-option svg{flex:none}
+.guide-role-popover{position:absolute;inset-inline:0;bottom:calc(100% + 7px);z-index:60;max-height:min(380px,calc(100dvh - 108px));overflow:auto;overscroll-behavior:contain;padding:7px;background:var(--paper);border:1px solid var(--line);border-radius:17px;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+.guide-role-popover[hidden]{display:none!important}
+.guide-role-title{padding:10px 12px 7px;font:400 12px/1.4 system-ui,sans-serif;color:var(--ink);opacity:.65}
+.guide-role-option[aria-current=true]{border-color:color-mix(in srgb,var(--ink) 18%,transparent)}
+.guide-role-trigger:focus-visible,.guide-role-option:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+@media(max-height:500px){.guide-role-footer{padding-top:5px}.guide-role-trigger{min-height:39px;padding-block:7px}.guide-role-option{min-height:38px;padding-block:6px}.guide-role-popover{max-height:calc(100dvh - 105px)}}
+
+.guide-role-status:empty{display:none}.guide-role-status{font-size:12px;margin-bottom:6px;color:var(--ink);overflow-wrap:anywhere}
+.guide-role-trigger.is-switching::after{content:'';width:17px;height:17px;flex:none;border:2px solid var(--line-strong);border-top-color:var(--ink);border-radius:50%;animation:guide-role-spin .7s linear infinite}
+.guide-role-trigger.is-switching svg:last-of-type{display:none}@keyframes guide-role-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.guide-role-trigger.is-switching::after{animation-duration:1.8s}}

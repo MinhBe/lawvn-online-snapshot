@@ -1,0 +1,752 @@
+{
+  "pass": 186,
+  "fail": 0,
+  "results": [
+    {
+      "name": "local database health",
+      "ok": true
+    },
+    {
+      "name": "legacy persona removed",
+      "ok": true
+    },
+    {
+      "name": "unauthenticated role change",
+      "ok": true
+    },
+    {
+      "name": "unauthenticated staff state",
+      "ok": true
+    },
+    {
+      "name": "login manager",
+      "ok": true
+    },
+    {
+      "name": "login othermanager",
+      "ok": true
+    },
+    {
+      "name": "provision customer",
+      "ok": true
+    },
+    {
+      "name": "provision lawyer1",
+      "ok": true
+    },
+    {
+      "name": "provision lawyer2",
+      "ok": true
+    },
+    {
+      "name": "provision wronglawyer",
+      "ok": true
+    },
+    {
+      "name": "provision soc",
+      "ok": true
+    },
+    {
+      "name": "provision audit",
+      "ok": true
+    },
+    {
+      "name": "provision data",
+      "ok": true
+    },
+    {
+      "name": "provision othercustomer",
+      "ok": true
+    },
+    {
+      "name": "login customer",
+      "ok": true
+    },
+    {
+      "name": "login lawyer1",
+      "ok": true
+    },
+    {
+      "name": "login lawyer2",
+      "ok": true
+    },
+    {
+      "name": "login wronglawyer",
+      "ok": true
+    },
+    {
+      "name": "login soc",
+      "ok": true
+    },
+    {
+      "name": "login audit",
+      "ok": true
+    },
+    {
+      "name": "login data",
+      "ok": true
+    },
+    {
+      "name": "login othercustomer",
+      "ok": true
+    },
+    {
+      "name": "customer cannot admin role",
+      "ok": true
+    },
+    {
+      "name": "customer cannot staff users",
+      "ok": true
+    },
+    {
+      "name": "customer cannot enterprise tasks",
+      "ok": true
+    },
+    {
+      "name": "customer cannot staff inbox",
+      "ok": true
+    },
+    {
+      "name": "customer cannot security RAG",
+      "ok": true
+    },
+    {
+      "name": "initial CASE empty",
+      "ok": true
+    },
+    {
+      "name": "initial TASK empty",
+      "ok": true
+    },
+    {
+      "name": "customer conversation create",
+      "ok": true
+    },
+    {
+      "name": "human message stored",
+      "ok": true
+    },
+    {
+      "name": "customer own message",
+      "ok": true
+    },
+    {
+      "name": "other tenant conversation denied",
+      "ok": true
+    },
+    {
+      "name": "escalation requires confirm",
+      "ok": true
+    },
+    {
+      "name": "customer escalation persisted",
+      "ok": true
+    },
+    {
+      "name": "post-escalation private message",
+      "ok": true
+    },
+    {
+      "name": "upload actual UTF8 attachment",
+      "ok": true
+    },
+    {
+      "name": "malformed file encoding denied",
+      "ok": true
+    },
+    {
+      "name": "invalid type denied",
+      "ok": true
+    },
+    {
+      "name": "path filename denied",
+      "ok": true
+    },
+    {
+      "name": "file bytes exact",
+      "ok": true
+    },
+    {
+      "name": "manager cannot read private file",
+      "ok": true
+    },
+    {
+      "name": "cross tenant file denied",
+      "ok": true
+    },
+    {
+      "name": "file grant requires confirmation",
+      "ok": true
+    },
+    {
+      "name": "explicit case file grant",
+      "ok": true
+    },
+    {
+      "name": "lawyer preaccept file grant denied",
+      "ok": true
+    },
+    {
+      "name": "manager case file denied",
+      "ok": true
+    },
+    {
+      "name": "retained case attachment cannot delete",
+      "ok": true
+    },
+    {
+      "name": "linked conversation cannot delete",
+      "ok": true
+    },
+    {
+      "name": "customer can rename own conversation",
+      "ok": true
+    },
+    {
+      "name": "manager cannot rename private conversation",
+      "ok": true
+    },
+    {
+      "name": "new unlinked conversation",
+      "ok": true
+    },
+    {
+      "name": "delete unlinked conversation",
+      "ok": true
+    },
+    {
+      "name": "deleted conversation unavailable",
+      "ok": true
+    },
+    {
+      "name": "lawyer notification metadata",
+      "ok": true
+    },
+    {
+      "name": "other lawyer cannot mark notification read",
+      "ok": true
+    },
+    {
+      "name": "read own notification",
+      "ok": true
+    },
+    {
+      "name": "read receipt persisted",
+      "ok": true
+    },
+    {
+      "name": "wrong specialization no notice",
+      "ok": true
+    },
+    {
+      "name": "manager Kanban Sensor",
+      "ok": true
+    },
+    {
+      "name": "manager detail Sensor",
+      "ok": true
+    },
+    {
+      "name": "lawyer preaccept detail denied",
+      "ok": true
+    },
+    {
+      "name": "wrong specialization accept denied",
+      "ok": true
+    },
+    {
+      "name": "SOC detail denied",
+      "ok": true
+    },
+    {
+      "name": "other tenant case denied",
+      "ok": true
+    },
+    {
+      "name": "other tenant Kanban empty",
+      "ok": true
+    },
+    {
+      "name": "atomic CASE accept race",
+      "ok": true
+    },
+    {
+      "name": "winner Context granted",
+      "ok": true
+    },
+    {
+      "name": "confirmed CASE snapshot excludes future private chat",
+      "ok": true
+    },
+    {
+      "name": "assigned lawyer can read explicitly granted file",
+      "ok": true
+    },
+    {
+      "name": "losing lawyer cannot read shared file",
+      "ok": true
+    },
+    {
+      "name": "lawyer cannot open customer own file route",
+      "ok": true
+    },
+    {
+      "name": "loser Context denied",
+      "ok": true
+    },
+    {
+      "name": "manager cannot read Customer Context after assignment",
+      "ok": true
+    },
+    {
+      "name": "lawyer adds manual evidence",
+      "ok": true
+    },
+    {
+      "name": "manager evidence Sensor",
+      "ok": true
+    },
+    {
+      "name": "other lawyer evidence denied",
+      "ok": true
+    },
+    {
+      "name": "guest draft saved",
+      "ok": true
+    },
+    {
+      "name": "customer cannot read internal evidence",
+      "ok": true
+    },
+    {
+      "name": "edit guest draft",
+      "ok": true
+    },
+    {
+      "name": "reject stale edit",
+      "ok": true
+    },
+    {
+      "name": "restore guest text for approval",
+      "ok": true
+    },
+    {
+      "name": "guest cannot send without confirm",
+      "ok": true
+    },
+    {
+      "name": "guest approval exact content",
+      "ok": true
+    },
+    {
+      "name": "guest delivers actual in-app message",
+      "ok": true
+    },
+    {
+      "name": "case snapshot includes delivered reply only",
+      "ok": true
+    },
+    {
+      "name": "customer receives actual guest notification",
+      "ok": true
+    },
+    {
+      "name": "guest duplicate send denied",
+      "ok": true
+    },
+    {
+      "name": "customer sees delivered message",
+      "ok": true
+    },
+    {
+      "name": "manual forwarding creates TASK not CASE",
+      "ok": true
+    },
+    {
+      "name": "TASK not on Kanban",
+      "ok": true
+    },
+    {
+      "name": "restricted TASK Sensor",
+      "ok": true
+    },
+    {
+      "name": "SOC cannot approve TASK",
+      "ok": true
+    },
+    {
+      "name": "manager formalizes TASK",
+      "ok": true
+    },
+    {
+      "name": "TASK replay rejected",
+      "ok": true
+    },
+    {
+      "name": "child CASE linked and sanitized",
+      "ok": true
+    },
+    {
+      "name": "SOC accepts forwarded CASE",
+      "ok": true
+    },
+    {
+      "name": "SOC child detail no inherited Context",
+      "ok": true
+    },
+    {
+      "name": "forwarding does not grant source case",
+      "ok": true
+    },
+    {
+      "name": "child case cannot inherit customer attachment",
+      "ok": true
+    },
+    {
+      "name": "approval cannot bypass transition",
+      "ok": true
+    },
+    {
+      "name": "handler submits review",
+      "ok": true
+    },
+    {
+      "name": "manager completes review",
+      "ok": true
+    },
+    {
+      "name": "manager private skill",
+      "ok": true
+    },
+    {
+      "name": "Data cannot read manager private skill",
+      "ok": true
+    },
+    {
+      "name": "manager private conversation",
+      "ok": true
+    },
+    {
+      "name": "Data cannot read manager conversation",
+      "ok": true
+    },
+    {
+      "name": "lawyer custom skill create",
+      "ok": true
+    },
+    {
+      "name": "resource update version",
+      "ok": true
+    },
+    {
+      "name": "resource optimistic conflict",
+      "ok": true
+    },
+    {
+      "name": "resource revision restore",
+      "ok": true
+    },
+    {
+      "name": "resource history",
+      "ok": true
+    },
+    {
+      "name": "other lawyer cannot read personal resource",
+      "ok": true
+    },
+    {
+      "name": "Data cannot manage grants",
+      "ok": true
+    },
+    {
+      "name": "Manager cannot self escalate grants",
+      "ok": true
+    },
+    {
+      "name": "Data manual legal document",
+      "ok": true
+    },
+    {
+      "name": "actual keyword retrieval",
+      "ok": true
+    },
+    {
+      "name": "unverified legal doc not used for customer",
+      "ok": true
+    },
+    {
+      "name": "lawyer cannot access security corpus",
+      "ok": true
+    },
+    {
+      "name": "SOC cannot access Legal corpus",
+      "ok": true
+    },
+    {
+      "name": "Audit cannot access SIEM",
+      "ok": true
+    },
+    {
+      "name": "Audit cannot execute SOAR",
+      "ok": true
+    },
+    {
+      "name": "manual assessment",
+      "ok": true
+    },
+    {
+      "name": "manual agent profile",
+      "ok": true
+    },
+    {
+      "name": "valid dependency graph persisted",
+      "ok": true
+    },
+    {
+      "name": "cyclic workflow rejected",
+      "ok": true
+    },
+    {
+      "name": "unknown dependency rejected",
+      "ok": true
+    },
+    {
+      "name": "list own agent profiles",
+      "ok": true
+    },
+    {
+      "name": "pin resource versions to profile",
+      "ok": true
+    },
+    {
+      "name": "other staff cannot inspect profile binding",
+      "ok": true
+    },
+    {
+      "name": "stale profile version denied",
+      "ok": true
+    },
+    {
+      "name": "cannot bind manager private resource",
+      "ok": true
+    },
+    {
+      "name": "pin remains exact even latest skill v3",
+      "ok": true
+    },
+    {
+      "name": "third agent type blocked",
+      "ok": true
+    },
+    {
+      "name": "no fake runtime runs",
+      "ok": true
+    },
+    {
+      "name": "manual intelligence config",
+      "ok": true
+    },
+    {
+      "name": "SOC manual investigation linked to accepted case",
+      "ok": true
+    },
+    {
+      "name": "SOC cannot link private legal case",
+      "ok": true
+    },
+    {
+      "name": "lawyer cannot read SOC investigation",
+      "ok": true
+    },
+    {
+      "name": "SOC edits investigation",
+      "ok": true
+    },
+    {
+      "name": "Manager creates own manual memory",
+      "ok": true
+    },
+    {
+      "name": "Data cannot read Manager personal memory",
+      "ok": true
+    },
+    {
+      "name": "Lawyer cannot read another personal memory",
+      "ok": true
+    },
+    {
+      "name": "Manager memory readable by owner",
+      "ok": true
+    },
+    {
+      "name": "Data cannot allocate workers",
+      "ok": true
+    },
+    {
+      "name": "Manager stores worker configuration",
+      "ok": true
+    },
+    {
+      "name": "Manager cannot allocate cross tenant",
+      "ok": true
+    },
+    {
+      "name": "Employee sees own allocation",
+      "ok": true
+    },
+    {
+      "name": "Other employee has no assigned allocation",
+      "ok": true
+    },
+    {
+      "name": "Data department access metadata",
+      "ok": true
+    },
+    {
+      "name": "Customer cannot read department access",
+      "ok": true
+    },
+    {
+      "name": "Data cannot publish directly",
+      "ok": true
+    },
+    {
+      "name": "Manager explicitly publishes shared unverified template",
+      "ok": true
+    },
+    {
+      "name": "Staff library list",
+      "ok": true
+    },
+    {
+      "name": "Other tenant cannot read template",
+      "ok": true
+    },
+    {
+      "name": "Library cannot be overwritten by employee",
+      "ok": true
+    },
+    {
+      "name": "Clone library configuration",
+      "ok": true
+    },
+    {
+      "name": "Data metadata update remains unverified",
+      "ok": true
+    },
+    {
+      "name": "Data cannot promote legal doc through metadata",
+      "ok": true
+    },
+    {
+      "name": "Unauthorized runtime execution blocked",
+      "ok": true
+    },
+    {
+      "name": "Legacy renderer asset blocked",
+      "ok": true
+    },
+    {
+      "name": "Manager auth audit actual events",
+      "ok": true
+    },
+    {
+      "name": "no fake SOC alerts",
+      "ok": true
+    },
+    {
+      "name": "manual token receipt denied",
+      "ok": true
+    },
+    {
+      "name": "Model disconnected",
+      "ok": true
+    },
+    {
+      "name": "legacy fixture state unavailable",
+      "ok": true
+    },
+    {
+      "name": "legacy workspace fixture unavailable",
+      "ok": true
+    },
+    {
+      "name": "actual telemetry null without provider receipts",
+      "ok": true
+    },
+    {
+      "name": "outbox contains actual business events",
+      "ok": true
+    },
+    {
+      "name": "CSRF origin rejection",
+      "ok": true
+    },
+    {
+      "name": "forged cookie rejected",
+      "ok": true
+    },
+    {
+      "name": "guide catalogue available without role escalation",
+      "ok": true
+    },
+    {
+      "name": "guide pack available",
+      "ok": true
+    },
+    {
+      "name": "guide source not served",
+      "ok": true
+    },
+    {
+      "name": "guide raw pack path denied",
+      "ok": true
+    },
+    {
+      "name": "guide runtime not mutable",
+      "ok": true
+    },
+    {
+      "name": "restart retains authenticated session",
+      "ok": true
+    },
+    {
+      "name": "restart retains actual cases",
+      "ok": true
+    },
+    {
+      "name": "restart retains resource version",
+      "ok": true
+    },
+    {
+      "name": "restart retains snapshot scope",
+      "ok": true
+    },
+    {
+      "name": "restart retains granted file",
+      "ok": true
+    },
+    {
+      "name": "restart retains version pins",
+      "ok": true
+    },
+    {
+      "name": "logout invalidates session",
+      "ok": true
+    },
+    {
+      "name": "revoked session denied",
+      "ok": true
+    },
+    {
+      "name": "manager disables user",
+      "ok": true
+    },
+    {
+      "name": "disabled user session revoked",
+      "ok": true
+    }
+  ],
+  "scope": "Real loopback HTTP and isolated temporary SQLite database; test-only input removed",
+  "completed": true
+}

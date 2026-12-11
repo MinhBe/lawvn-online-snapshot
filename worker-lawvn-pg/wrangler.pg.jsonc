@@ -1,0 +1,60 @@
+{
+ "$schema": "node_modules/wrangler/config-schema.json",
+ "name": "lawvn-app",
+ "main": "dist/worker.js",
+ "build": {
+  "command": "node scripts/build.mjs",
+  "watch_dir": [
+   "cloud",
+   "phase2"
+  ]
+ },
+ "compatibility_date": "2026-12-01",
+ "compatibility_flags": [
+  "nodejs_compat"
+ ],
+ "workers_dev": true,
+ "preview_urls": false,
+ "assets": {
+  "directory": "./dist/site",
+  "binding": "ASSETS",
+  "run_worker_first": true,
+  "html_handling": "none",
+  "not_found_handling": "none"
+ },
+ "ai": {
+  "binding": "AI"
+ },
+ "durable_objects": {
+  "bindings": [
+   {
+    "name": "PRODUCT",
+    "class_name": "LawvnProduct"
+   }
+  ]
+ },
+ "migrations": [
+  {
+   "tag": "v1",
+   "new_sqlite_classes": [
+    "LawvnProduct"
+   ]
+  }
+ ],
+ "vars": {
+  "MODEL_ENABLED": "true",
+  "DEMO_ROLE_SELECT": "true",
+  "MODEL_DAILY_LIMIT": "300",
+  "PUBLIC_ORIGINS": "https://lawvn-app.vercel.app",
+  "DB_BACKEND": "postgres"
+ },
+ "observability": {
+  "enabled": true
+ },
+ "hyperdrive": [
+  {
+   "binding": "HYPERDRIVE",
+   "id": "ccf0f5f098a749ffbe24442327bce16f"
+  }
+ ]
+}

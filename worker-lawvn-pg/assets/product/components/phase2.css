@@ -1,0 +1,91 @@
+/* Operational Phase 2: additions to the existing V5.5 shell. */
+.p2-page{display:grid;gap:18px;min-width:0;max-width:1800px;margin:0 auto;padding:24px;}
+.p2-page h1{font-size:24px;line-height:1.3;letter-spacing:-.025em;margin:0;font-weight:650}
+.p2-panel{min-width:0;border:1px solid var(--lv-line);border-radius:var(--lv-radius-panel);padding:18px;display:grid;gap:12px;background:var(--lv-surface)}
+.p2-panel h2{font-size:15px;font-weight:650;margin:0;color:var(--lv-text)}
+.p2-panel h3{font-size:14px;margin:0}
+.p2-record{display:grid;gap:7px;min-width:0;border:1px solid var(--lv-line);background:var(--lv-panel);padding:12px;border-radius:10px;color:var(--lv-text)}
+.p2-record strong,.p2-copy{overflow-wrap:anywhere;white-space:pre-wrap}
+.p2-copy,.p2-notice,.p2-empty{font-size:13px;line-height:1.65}
+.p2-notice,.p2-empty{color:var(--lv-muted);margin:0}
+.p2-empty{padding:12px 0}
+.p2-badge{font-size:11px;border-radius:8px;padding:4px 7px;color:var(--lv-secondary);background:var(--lv-soft);width:max-content;max-width:100%;overflow-wrap:anywhere}
+.p2-actions,.p2-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.p2-btn{min-height:36px;padding:7px 12px;background:var(--lv-soft);border:1px solid var(--lv-line);color:var(--lv-text);border-radius:var(--lv-radius-control);font:inherit;font-size:13px;cursor:pointer;overflow-wrap:anywhere;max-width:100%}
+.p2-btn:hover{background:var(--lv-soft2)}.p2-btn.primary{background:var(--lv-primary);color:var(--lv-inverse);border-color:var(--lv-primary)}
+.p2-btn:disabled{opacity:.5;cursor:wait}
+.p2-form{display:grid;gap:12px;min-width:0;align-items:start}
+.p2-field{display:grid;gap:6px;font-size:13px;font-weight:500;min-width:0}
+.p2-field input,.p2-field select,.p2-field textarea,.p2-toolbar input,.p2-command{min-width:0;width:100%;font:inherit;font-size:13px;box-sizing:border-box;background:var(--lv-bg);color:var(--lv-text);padding:9px 10px;border:1px solid var(--lv-line-strong);border-radius:10px}
+.p2-field textarea{resize:vertical;max-width:100%}
+.p2-field input[type=checkbox]{width:18px;height:18px}
+.p2-form-error,.p2-error{color:var(--lv-danger);font-size:13px;overflow-wrap:anywhere;margin:0}
+.p2-form-error:empty{display:none}
+.p2-kanban{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:12px;overflow-x:auto;min-width:0;max-width:100%;padding-bottom:8px}
+.p2-column{min-width:0;background:var(--lv-panel);border:1px solid var(--lv-line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:9px;align-self:start}
+.p2-column h3{font-size:12px;line-height:1.5;margin:0}
+.p2-column .p2-record{padding:10px;background:var(--lv-bg)}
+.p2-column .p2-copy{font-size:12px}
+.p2-command{flex:1;max-width:540px;margin:0 14px;background:var(--lv-panel)}
+.p2-nav-group,.p2-nav-root,.p2-leaves{min-width:0}
+.p2-nav-chevron{margin-left:auto;opacity:.7;font-size:12px}
+.p2-leaf{padding-left:25px!important;font-size:12px}
+.p2-group{padding-left:12px!important;font-size:13px}
+.nav-link .nav-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar.collapsed .p2-nav-chevron,.sidebar.collapsed .p2-leaves{display:none}
+#onboarding .p2-form{width:min(100%,420px);margin:18px auto}
+#onboarding .p2-form .p2-btn{min-height:44px}
+#onboarding .onboard-body{width:100%;max-width:520px;margin:0 auto;padding:24px;box-sizing:border-box}
+.p2-toolbar input{width:auto;max-width:100%}
+.p2-toast{max-width:calc(100vw - 24px)}
+.p2-record .p2-form{margin-top:8px}
+.p2-case-id{font-family:var(--lv-mono);font-size:11px;color:var(--lv-muted)}
+@media(max-width:840px){.p2-page{padding:14px;gap:14px}.p2-panel{padding:12px}.p2-command{margin:0 4px;width:90px;max-width:42vw}.p2-page h1{font-size:20px}.p2-kanban{grid-template-columns:repeat(5, minmax(185px,1fr))}.p2-toolbar{gap:6px}.p2-btn{font-size:12px}.p2-field{font-size:12px}}
+@media(max-width:390px){.p2-command{max-width:30vw;padding:6px;font-size:12px}.topbar{gap:3px}.p2-page{padding:10px}.p2-panel{padding:10px}.p2-page h1{font-size:19px}}
+
+/* Role onboarding: two rows, exactly three square buttons, including mobile. */
+#onboardRoles.role-choice-list {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+  width:min(100%,520px);max-height:none;overflow:visible;padding:3px;
+  margin:16px auto 0;box-sizing:border-box;
+}
+#onboardRoles .role-choice {
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:12px;aspect-ratio:1 / 1;
+  width:100%;min-width:0;min-height:0;box-sizing:border-box;
+  text-align:center;padding:16px 8px;
+}
+#onboardRoles .choice-symbol {width:48px;height:48px;border-radius:14px;}
+#onboardRoles .choice-symbol .icon {width:27px;height:27px;}
+#onboardRoles .choice-label {flex:none;width:100%;min-width:0;font-size:15px;line-height:1.25;overflow-wrap:normal;}
+#onboardRoles .role-check {position:absolute;top:10px;right:10px;width:20px;height:20px;box-sizing:border-box;}
+#onboardRoles .role-choice:focus-visible {outline:2px solid var(--strong,#181818);outline-offset:2px;}
+@media(max-width:520px){
+  #onboardRoles.role-choice-list {gap:8px;margin-top:6px;}
+  #onboardRoles .role-choice {gap:6px;padding:10px 3px;}
+  #onboardRoles .choice-symbol {width:32px;height:32px;border-radius:10px;}
+  #onboardRoles .choice-symbol .icon {width:20px;height:20px;}
+  #onboardRoles .choice-label {font-size:clamp(11px,3.3vw,14px);}
+  #onboardRoles .role-check {top:5px;right:5px;width:15px;height:15px;}
+  #onboardRoles .role-check svg {width:10px;height:10px;}
+}
+@media(max-height:500px) and (min-width:521px){
+  #onboardRoles.role-choice-list {width:min(100%,330px);gap:8px;margin-top:4px;}
+  #onboardRoles .role-choice {gap:5px;padding:8px 4px;}
+  #onboardRoles .choice-symbol {width:30px;height:30px;border-radius:9px;}
+  #onboardRoles .choice-symbol .icon {width:19px;height:19px;}
+  #onboardRoles .choice-label {font-size:13px;}
+  #onboardRoles .role-check {width:16px;height:16px;top:5px;right:5px;}
+}
+
+#onboardRoles .role-choice:disabled{opacity:.42;cursor:not-allowed;background:var(--bg);border-color:var(--line)}
+#onboardRoles .role-choice:disabled:hover{background:var(--bg)}
+#onboardBody:has(#onboardRoles){max-width:600px;padding-inline:0}
+
+/* Phase 2 real-data additions; existing design tokens and role grid retained. */
+#notificationBtn{position:relative}
+#notificationBtn[data-unread]:not([data-unread=""])::after{content:attr(data-unread);position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 3px;border-radius:99px;background:var(--text,#171717);color:var(--bg,#fff);font-size:10px;line-height:16px}
+.p2-recent-row{display:flex;align-items:center;min-width:0;gap:3px}
+.p2-recent-row .recent-link{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.p2-recent-more{border:0;background:transparent;color:inherit;border-radius:7px;width:28px;min-height:28px;cursor:pointer}
+.p2-binding-option{display:flex;align-items:center;gap:8px;padding:8px;overflow-wrap:anywhere}

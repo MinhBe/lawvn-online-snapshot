@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+.dev.vars*
+keys/
+seed-data/
+reports/*.tmp
+dist/
+omp-run/
+vercel-proxy/.vercel/
+ui18801/clients/web/node_modules
+ui18801/clients/web/build

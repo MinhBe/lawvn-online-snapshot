@@ -1,0 +1,1 @@
+import{t as e}from"./AuthLayout-BsAXS2Fm.js";import{n as t}from"./TwoStepDialog-CvsSGTef.js";import{p as n}from"./index-BT2DuH9z.js";var r=n();function i(){return(0,r.jsx)(e,{screenLabel:`MFA setup`,title:``,subtitle:``,overlay:(0,r.jsx)(t,{open:!0,required:!0,onClose:()=>{}})})}export{i as default};

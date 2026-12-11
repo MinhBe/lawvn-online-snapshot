@@ -1,0 +1,62 @@
+/* ROLE WORKSPACES — additive styling only; inherits every original LawVN design token. */
+.role-ui{max-width:1250px;margin:0 auto;padding:0 0 30px;display:grid;gap:19px;color:var(--text)}
+.role-ui .role-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;margin:18px 0 8px}
+.role-ui .role-head h1{margin:0 0 7px;font-size:clamp(25px,3vw,32px);font-weight:660;letter-spacing:-.035em}
+.role-ui .role-head p{margin:0;color:var(--muted);font-size:15px;line-height:1.65}
+.role-ui .role-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.role-ui .role-btn{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:11px;padding:10px 14px;min-height:41px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:540;font-size:14px}
+.role-ui .role-btn:hover,.role-ui .role-tab:hover{background:var(--soft)}
+.role-ui .role-btn.primary{background:var(--strong);border-color:var(--strong);color:var(--inverse)}
+.role-ui .role-btn:disabled{opacity:.48}
+.role-ui .role-btn .icon{width:17px;height:17px}
+.role-ui .role-card{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:19px;min-width:0}
+.role-ui .role-card h2{margin:0 0 14px;font-size:17px;font-weight:620;letter-spacing:-.02em}
+.role-ui .role-card p{margin:6px 0 0;color:var(--muted);line-height:1.6;font-size:14px}
+.role-ui .role-layout{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(290px,.82fr);gap:17px;align-items:start}
+.role-ui .role-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.role-ui .role-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px}
+.role-ui .role-top-tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.role-ui .role-tab{background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:10px 15px;white-space:nowrap;font-size:14px}
+.role-ui .role-tab.active{color:var(--inverse);background:var(--strong);border-color:var(--strong)}
+.role-ui .role-list{display:grid;gap:8px}
+.role-ui .role-list-item{border:1px solid var(--line);border-radius:13px;padding:13px 15px;background:var(--bg);min-width:0}
+.role-ui button.role-list-item{width:100%;text-align:left}
+.role-ui button.role-list-item:hover,.role-ui button.role-list-item.active{background:var(--soft);border-color:var(--muted)}
+.role-ui .role-row{display:flex;justify-content:space-between;align-items:center;gap:14px;min-width:0}
+.role-ui .role-row>div{min-width:0}
+.role-ui .role-title{font-size:15px;font-weight:600;line-height:1.4}
+.role-ui .role-muted{font-size:13px;color:var(--muted);line-height:1.6;margin-top:5px}
+.role-ui .role-badge{padding:5px 9px;border-radius:9px;border:1px solid var(--line);background:var(--soft);font-size:12px;color:var(--muted);white-space:nowrap}
+.role-ui .role-badge.strong{background:var(--strong);color:var(--inverse);border-color:var(--strong)}
+.role-ui .role-preview{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:12px}
+.role-ui .role-preview p{font-size:14px;color:var(--text);margin:0}
+.role-ui .role-check{display:flex;gap:12px;align-items:flex-start;width:100%;height:auto;min-height:45px;padding:12px 0;border:0;border-top:1px solid var(--line);border-radius:0;font-size:14px;line-height:1.5}
+.role-ui .role-check:first-child{border-top:0;padding-top:0}
+.role-ui .role-check input{width:17px;height:17px;accent-color:var(--strong);margin:2px 0 0;flex:none}
+.role-ui .role-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:14px}
+.role-ui .role-step{border:1px solid var(--line);border-radius:11px;padding:10px 7px;text-align:center;color:var(--muted);font-size:12px;line-height:1.45}
+.role-ui .role-step.done{background:var(--soft);color:var(--text)}
+.role-ui .role-step strong{display:block;font-size:17px;margin-bottom:3px;font-weight:600}
+.role-ui .role-field{display:grid;gap:7px;margin:13px 0}
+.role-ui .role-field label{font-size:14px;font-weight:550}
+.role-ui .role-field input,.role-ui .role-field textarea,.role-ui .role-field select{border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:var(--bg);color:var(--text);width:100%;font-size:14px;min-width:0}
+.role-ui .role-field textarea{min-height:86px;resize:vertical;line-height:1.5}
+.role-ui .role-graph{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:20px;background:var(--soft);border-radius:15px;margin-top:13px}
+.role-ui .role-graph button{border:1px solid var(--line);border-radius:12px;padding:15px;background:var(--bg);min-width:130px}
+.role-ui .role-graph span{color:var(--muted)}
+.role-ui .role-timeline{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:13px 0}
+.role-ui .role-timeline button{padding:12px 5px;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:var(--bg);font-size:12px;text-align:center}
+.role-ui .role-timeline button.active{background:var(--strong);color:var(--inverse);border-color:var(--strong)}
+.role-ui .role-timeline button strong{display:block;font-size:14px;margin-bottom:5px}
+.role-ui .role-mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+.role-ui .role-doc{background:var(--bg);border:1px solid var(--line);padding:20px;border-radius:13px;min-height:255px;line-height:1.75;font-size:14px}
+.role-ui .role-doc:focus{outline:2px solid var(--muted)}
+.role-ui .role-doc h3{margin:0 0 12px;text-align:center;font-size:17px}
+.role-ui .role-hint{color:var(--muted);font-size:13px;line-height:1.5}
+.role-ui .role-inline{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+@media(max-width:1160px){.role-ui .role-layout{grid-template-columns:1fr}.role-ui .role-columns{grid-template-columns:1fr 1fr}.role-ui .role-timeline{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:840px){.role-ui .role-head{margin-top:3px}.role-ui .role-card{padding:17px}.role-ui .role-columns{grid-template-columns:1fr}.role-ui .role-grid{grid-template-columns:1fr}.role-ui .role-timeline{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.role-ui .role-head h1{font-size:26px}.role-ui .role-head p{font-size:14px}.role-ui .role-steps{grid-template-columns:repeat(2,1fr)}.role-ui .role-graph{gap:5px;padding:13px}.role-ui .role-graph button{min-width:100px;padding:12px 6px;font-size:12px}.role-ui .role-timeline{grid-template-columns:repeat(2,1fr)}}
+
+
+

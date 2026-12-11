@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Trợ lý pháp luật · LawVN</title>
+<link rel="stylesheet" href="/components/v55-base.css?v=4225eea27c71">
+<link rel="stylesheet" href="/components/v55-onboarding.css?v=ba4afe9ae8ef">
+<link rel="stylesheet" href="/components/v55-shell.css?v=dd8abbeeeaeb">
+<link rel="stylesheet" href="/components/v55-chat.css?v=593dd19b3367">
+<link rel="stylesheet" href="/components/v55-features.css?v=8f08ab185b51">
+<link rel="stylesheet" href="/components/v55-role-workspaces.css?v=09bae01e5414">
+<link rel="stylesheet" href="/components/v55-explainer-seams.css?v=2daea18d065e">
+<link rel="stylesheet" href="/components/theme-tokens.css?v=97c9d2198db3">
+<link rel="stylesheet" href="/components/loading.css?v=e9190b9e4b83">
+<link rel="stylesheet" href="/components/v55-responsive.css?v=aa81d0c16a4d">
+</head>
+<body>
+<!-- Standalone UX prototype: no account, AI service or audio transcription backend is implied. -->
+<div id="onboarding">
+  <div class="onboard-layout welcome-screen" id="onboardLayout">
+    <header class="onboard-head"><div class="onboard-progress" id="onboardProgress" aria-label="Tiến độ thiết lập"></div></header>
+    <main class="onboard-body" id="onboardBody" aria-live="polite"></main>
+    <footer class="onboard-footer" id="onboardFooter"></footer>
+  </div>
+</div>
+<div id="app" class="hide">
+  <div class="glass-backdrop" id="drawerBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <div class="brand" title="Trợ lý pháp luật"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M4 20h16M7 7 3 15h8L7 7Zm10 0-4 8h8l-4-8Z"/></svg><span id="brandName">Trợ lý pháp luật</span></div>
+      <button class="round-btn" id="collapseBtn" aria-label="Thu gọn thanh bên" title="Thu gọn thanh bên"></button>
+    </div>
+    <div class="sidebar-content">
+      <div class="nav-group" id="navLinks"></div>
+      <hr class="sidebar-divider">
+      <div class="recents-header"><div class="sidebar-label" id="recentsLabel">Gần đây</div><button class="round-btn" id="newChatBtn" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới"></button></div>
+      <div class="recents recent-list" id="recents"></div>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="account-popover hide" id="accountMenu"></div>
+      <button class="account-toggle" id="accountToggle" aria-label="Đổi vai trò" aria-expanded="false"></button>
+    </div>
+  </aside>
+  <main class="main" id="main">
+    <header class="topbar">
+      <div class="top-left"><button class="round-btn mobile-menu" id="mobileMenuBtn" aria-label="Mở menu"></button><button class="header-mode" id="headerModeBtn" aria-expanded="false"><span id="headerTitle">Chat</span><span id="chevronTitle"></span></button></div>
+      <div class="top-actions"><button type="button" class="round-btn lawvn-guide-button" id="systemGuideBtn" aria-label="Tìm hiểu về hệ thống" title="Tìm hiểu về hệ thống"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-2.9 2.2-2.9 4"/><path d="M12 17h.01"/></svg><span class="lawvn-guide-tooltip" role="tooltip">Tìm hiểu về hệ thống</span></button><button type="button" class="round-btn" id="notificationBtn" aria-label="Theo dõi văn bản mới" title="Theo dõi văn bản mới"></button><button class="round-btn" id="themeBtn" aria-label="Chuyển sáng/tối" title="Chuyển sáng/tối"></button><button class="round-btn" id="fullBtn" aria-label="Toàn màn hình" title="Toàn màn hình"></button></div>
+    </header>
+    <div class="mode-menu hide" id="modeMenu"></div>
+    <div class="chat-shell" id="chatShell">
+      <div class="chat-view" id="chatView">
+        <section class="chat-intro" id="chatIntro">
+          <div class="hero-logo" id="heroLogo"></div>
+          <h1 class="hero-heading" id="heroHeading">Xin chào!<br>Tôi là trợ lý pháp luật</h1>
+          <p class="hero-sub" id="heroSub">Đặt câu hỏi, tra cứu quy định, kiểm tra hợp đồng<br>hoặc soạn thảo văn bản nhanh chóng, chính xác.</p>
+          <div class="suggestion-area" id="suggestionArea">
+            <button class="carousel-arrow" id="carouselPrev" aria-label="Gợi ý trước"></button>
+            <div class="suggestion-viewport" id="suggestionViewport"><div class="suggestion-track" id="suggestionTrack"></div></div>
+            <button class="carousel-arrow" id="carouselNext" aria-label="Gợi ý tiếp theo"></button>
+          </div>
+        </section>
+        <div class="chat-feed hide" id="chatFeed" aria-live="polite"></div>
+      </div>
+      <div class="composer-container" id="composerContainer">
+        <div class="composer-relative"><div class="tool-popover hide" id="toolMenu"></div>
+          <div class="composer" id="composer">
+            <div class="files-preview" id="filesPreview"></div>
+            <textarea id="messageInput" rows="1" placeholder="Nhập câu hỏi hoặc yêu cầu của bạn..." aria-label="Nội dung câu hỏi"></textarea>
+            <div class="recording-caption hide" id="recordingCaption"><span class="red-dot"></span><span id="recordingText">Đang nghe... Nhấn mic để dừng</span></div>
+            <div class="composer-footer">
+              <div class="composer-actions"><button class="composer-btn" id="attachBtn" title="Đính kèm tệp" aria-label="Đính kèm tệp"></button><button class="composer-btn" id="toolBtn" title="Công cụ" aria-label="Công cụ"></button></div>
+              <div class="composer-actions"><button class="composer-btn mic-btn" id="micBtn" title="Nói để nhập văn bản" aria-label="Nói để nhập văn bản"></button><button class="send-btn" id="sendBtn" title="Gửi" aria-label="Gửi"></button></div>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="fileInput" class="sr-only" multiple accept=".pdf,.doc,.docx,.txt,.md,.mp3,.m4a,.wav,.ogg,.webm,.mp4,image/*,audio/*">
+        <div class="composer-help" id="composerHelp"></div>
+      </div>
+    </div>
+    <section class="workspace-page hide" id="workspacePage"></section>
+  </main>
+</div>
+<div id="lawvn-role-loading" class="lv-loading-screen" role="status" aria-busy="true" hidden><span class="lv-loading-ring" aria-hidden="true"></span><span class="lv-loading-sr">Đang chuyển vai trò</span></div>
+<div class="toast hide" id="toast" role="status" aria-live="polite"></div>
+<!-- Superseded inline 2.5D payload retained in V1 baseline; native explainer is mounted separately. -->
+<script src="/components/product-presentation.js?v=66725b1721fb"></script>
+<script src="/components/product-renderers.js?v=f7fc71d76dfc"></script>
+
+</body>
+</html>
